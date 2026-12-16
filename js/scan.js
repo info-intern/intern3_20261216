@@ -9,7 +9,7 @@
   function checkCode(code) {
     const pair = codeToPair(code);
     const item = findItemBySlot(pair.slot);
-    if (isNaN(code) || !item) { return '未登録のコードです（コード番号: ' + code + '）'; }
+    if (isNaN(code) || !item || pair.studentId > STUDENT_COUNT) { return '未登録のコードです（コード番号: ' + code + '）'; }
     if (pair.studentId !== myId) { return 'あなたの持ち物のコードではありません'; }
     const checks = getHomeChecks();
     const key = String(myId);

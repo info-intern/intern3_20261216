@@ -1,8 +1,8 @@
 // データ読み書き・初期化・コード変換
 
 const STUDENT_COUNT = 10;
-const SLOT_COUNT = 10;
-const MAX_ITEMS = 10;
+const SLOT_COUNT = 5;
+const MAX_ITEMS = SLOT_COUNT;
 // 初期データを変えたときにこの番号を上げると、保存済みの持ち物・記録が一度だけ新しい初期データに置き換わる
 const DATA_VERSION = 4;
 

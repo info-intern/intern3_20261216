@@ -4,7 +4,7 @@ const STUDENT_COUNT = 10;
 const SLOT_COUNT = 10;
 const MAX_ITEMS = 10;
 // 初期データを変えたときにこの番号を上げると、保存済みの持ち物・記録が一度だけ新しい初期データに置き換わる
-const DATA_VERSION = 2;
+const DATA_VERSION = 3;
 
 // 生徒IDと持ち物枠からコード番号（数値）を求める
 function pairToCode(studentId, slot) {

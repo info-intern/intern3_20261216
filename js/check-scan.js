@@ -10,7 +10,7 @@
       const pair = codeToPair(code);
       const item = findItemBySlot(pair.slot);
       const name = findStudentName(students, pair.studentId);
-      if (isNaN(code) || !item || !name) { return '未登録のコードです'; }
+      if (isNaN(code) || !item || !name) { return '未登録のコードです（コード番号: ' + code + '）'; }
       const nb = getNotBrought();
       const list = nb[String(pair.studentId)];
       const index = list.indexOf(pair.slot);

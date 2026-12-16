@@ -3,6 +3,8 @@
 const STUDENT_COUNT = 10;
 const SLOT_COUNT = 10;
 const MAX_ITEMS = 10;
+// 初期データを変えたときにこの番号を上げると、保存済みの持ち物・記録が一度だけ新しい初期データに置き換わる
+const DATA_VERSION = 2;
 
 // 生徒IDと持ち物枠からコード番号（数値）を求める
 function pairToCode(studentId, slot) {
@@ -212,9 +214,14 @@ function clearStudentId() {
 
 // LocalStorage を初期化する（未保存・破損時は JSON から初期データを入れる）。Promise を返す
 function initStorage() {
+  const isCurrentVersion = loadStored('dataVersion') === DATA_VERSION;
+  if (!isCurrentVersion) {
+    saveStored('homeChecks', {});
+    localStorage.removeItem('notBrought');
+  }
   const stored = loadStored('items');
   let itemsPromise;
-  if (isValidItems(stored)) {
+  if (isCurrentVersion && isValidItems(stored)) {
     itemsPromise = Promise.resolve(stored);
   } else {
     itemsPromise = fetchJson('data/items.json').then(function (items) {
@@ -226,5 +233,6 @@ function initStorage() {
     if (!isValidNotBrought(loadStored('notBrought'))) {
       saveNotBrought(buildInitialNotBrought(items));
     }
+    saveStored('dataVersion', DATA_VERSION);
   });
 }

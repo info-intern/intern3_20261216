@@ -1,7 +1,7 @@
 [
-  { "slot": 1, "name": "教科書" },
-  { "slot": 2, "name": "ノート" },
-  { "slot": 3, "name": "筆箱" },
-  { "slot": 4, "name": "体操服" },
+  { "slot": 1, "name": "教科書A" },
+  { "slot": 2, "name": "教科書B" },
+  { "slot": 3, "name": "ノート" },
+  { "slot": 4, "name": "筆箱" },
   { "slot": 5, "name": "上履き" }
 ]

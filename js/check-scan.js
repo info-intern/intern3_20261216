@@ -1,7 +1,6 @@
 // 持ち物チェックスキャン画面（読み取った持ち物を忘れ物から削除する）
 (function () {
   buildMenu('scan');
-  buildFloatButton('スキャン画面へ', 'scan.html', 'sky');
   const resultEl = document.getElementById('result');
 
   // コードを処理して結果文字列を返す関数を作る

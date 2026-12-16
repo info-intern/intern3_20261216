@@ -10,7 +10,7 @@ function buildMenu(currentKey) {
   const nav = document.getElementById('menu');
   const defs = [
     { key: 'list', label: '持ち物リスト', href: 'index.html' },
-    { key: 'scan', label: 'スキャン', href: 'scan.html' },
+    { key: 'scan', label: 'スキャン', href: 'check-scan.html' },
     { key: 'admin', label: '管理者用', href: 'admin.html' }
   ];
   clearChildren(nav);
@@ -23,7 +23,7 @@ function buildMenu(currentKey) {
   });
 }
 
-// 右下の遷移ボタンを生成する。color は 'green' | 'sky'
+// 右下の遷移ボタンを生成する。color は 'green'
 function buildFloatButton(label, href, color) {
   const a = document.createElement('a');
   a.className = 'float-button ' + color;

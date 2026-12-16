@@ -83,6 +83,7 @@ select { padding: 8px; border-radius: 8px; border: 1px solid #b7c4d4; background
 /* 編集画面 */
 .add-row { display: flex; gap: 8px; }
 .add-row button { white-space: nowrap; }
+.add-row select { flex: 1; min-width: 0; }
 .edit-list { list-style: none; padding: 0; margin-top: 16px; }
 .edit-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #fff; border-bottom: 1px solid #e3ecf7; margin: 0; }
 .edit-list .item-name { flex: 1; min-width: 0; }
@@ -99,10 +100,10 @@ select { padding: 8px; border-radius: 8px; border: 1px solid #b7c4d4; background
   font-weight: bold;
   white-space: nowrap;
 }
-.status-badge.brought { background: #2f6fd6; }
+.status-badge.brought { background: #7cb82f; }
 .status-badge.not-brought { background: #d9534f; }
 
 /* 管理者用画面: 見出し横の ✓ / × マーク */
 .heading-mark { margin-left: 8px; font-weight: bold; }
-.heading-mark.ok { color: #2f6fd6; }
+.heading-mark.ok { color: #7cb82f; }
 .heading-mark.ng { color: #d9534f; }

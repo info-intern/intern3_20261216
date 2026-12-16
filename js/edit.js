@@ -2,17 +2,36 @@
 (function () {
   buildMenu('admin');
   buildFloatButton('管理者用画面へ', 'admin.html', 'green');
-  const input = document.getElementById('item-name');
+  const select = document.getElementById('item-select');
   const errorEl = document.getElementById('error');
   const listEl = document.getElementById('item-list');
   const addButton = document.getElementById('add-button');
+  let candidates = [];
 
   // エラーメッセージを表示する
   function showError(msg) { errorEl.textContent = msg; }
 
-  // 持ち物一覧を描画する
+  // 未登録の候補だけをプルダウンに並べる
+  function renderSelect(items) {
+    clearChildren(select);
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '持ち物を選択';
+    select.appendChild(placeholder);
+    candidates.forEach(function (name) {
+      const registered = items.some(function (it) { return it.name === name; });
+      if (registered) { return; }
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = name;
+      select.appendChild(option);
+    });
+  }
+
+  // 持ち物一覧とプルダウンを描画する
   function render() {
     const items = getItems();
+    renderSelect(items);
     clearChildren(listEl);
     items.forEach(function (it) {
       const li = document.createElement('li');
@@ -35,25 +54,26 @@
     });
   }
 
-  // 追加ボタンの処理（入力チェック後に追加）
+  // 追加ボタンの処理（選択チェック後に追加）
   function onAdd() {
-    const name = input.value.trim();
+    const name = select.value;
     const items = getItems();
     if (items.length >= MAX_ITEMS) {
       showError('持ち物は' + MAX_ITEMS + '件までです。追加するには既存の持ち物を削除してください');
       return;
     }
-    if (name === '') { showError('持ち物名を入力してください'); return; }
-    if (name.length > 20) { showError('持ち物名は20文字以内で入力してください'); return; }
+    if (name === '') { showError('持ち物を選択してください'); return; }
     for (let i = 0; i < items.length; i++) {
-      if (items[i].name === name) { showError('同じ名前の持ち物がすでにあります'); return; }
+      if (items[i].name === name) { showError('同じ持ち物がすでにあります'); return; }
     }
     addItem(name);
-    input.value = '';
     showError('');
     render();
   }
 
   addButton.addEventListener('click', onAdd);
-  initStorage().then(render).catch(function () { showError('データを読み込めませんでした'); });
+  Promise.all([fetchJson('data/item-candidates.json'), initStorage()]).then(function (r) {
+    candidates = r[0];
+    render();
+  }).catch(function () { showError('データを読み込めませんでした'); });
 })();

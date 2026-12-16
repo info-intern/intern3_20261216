@@ -179,3 +179,15 @@ ul:empty { display: none; }
 .check-row input[type="checkbox"] { width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: #7cb82f; }
 .check-row input[type="checkbox"]:disabled { opacity: 1; }
 .check-row.checked { color: #4a7a1c; font-weight: bold; }
+
+/* 持ち物リスト（生徒）: 黒板の左上のリセットボタン（チョーク風） */
+h1.with-reset { display: flex; align-items: center; gap: 12px; }
+.board-reset {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  font-size: 14px;
+  color: #fff;
+  background: transparent;
+  border: 2px solid rgba(255,255,255,0.85);
+  border-radius: 999px;
+}

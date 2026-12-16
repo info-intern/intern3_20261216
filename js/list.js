@@ -40,5 +40,24 @@
     content.appendChild(ul);
   }
 
+  // 生徒用: 黒板の左上に、自分のチェックをすべて外すリセットボタンを置く
+  function buildResetButton() {
+    const title = document.querySelector('h1');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'board-reset';
+    button.textContent = 'リセット';
+    button.addEventListener('click', function () {
+      if (!confirm('持ち物リストのチェックをすべて外します。よろしいですか？')) { return; }
+      const checks = getHomeChecks();
+      checks[String(getStudentId())] = [];
+      saveHomeChecks(checks);
+      render();
+    });
+    title.className = 'with-reset';
+    title.insertBefore(button, title.firstChild);
+  }
+
+  if (getRole() === 'student') { buildResetButton(); }
   initStorage().then(render).catch(function () { showLoadError(content); });
 })();

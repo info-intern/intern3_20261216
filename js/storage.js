@@ -4,7 +4,7 @@ const STUDENT_COUNT = 10;
 const SLOT_COUNT = 10;
 const MAX_ITEMS = 10;
 // 初期データを変えたときにこの番号を上げると、保存済みの持ち物・記録が一度だけ新しい初期データに置き換わる
-const DATA_VERSION = 3;
+const DATA_VERSION = 4;
 
 // 生徒IDと持ち物枠からコード番号（数値）を求める
 function pairToCode(studentId, slot) {
@@ -128,11 +128,15 @@ function findItemBySlot(slot) {
   return null;
 }
 
-// 持ち物を追加する。空いている最小の slot を割り当て、全生徒の忘れ物に加える
-function addItem(name) {
+// 持ち物を追加する。fixedSlot があればその枠、なければ空いている最小の枠を割り当て、全生徒の忘れ物に加える
+function addItem(name, fixedSlot) {
   const items = getItems();
   let slot = 1;
-  while (findItemBySlot(slot)) { slot++; }
+  if (fixedSlot) {
+    slot = fixedSlot;
+  } else {
+    while (findItemBySlot(slot)) { slot++; }
+  }
   items.push({ slot: slot, name: name });
   items.sort(function (a, b) { return a.slot - b.slot; });
   saveItems(items);

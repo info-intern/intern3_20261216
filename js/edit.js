@@ -19,12 +19,12 @@
     placeholder.value = '';
     placeholder.textContent = '持ち物を選択';
     select.appendChild(placeholder);
-    candidates.forEach(function (name) {
-      const registered = items.some(function (it) { return it.name === name; });
+    candidates.forEach(function (c) {
+      const registered = items.some(function (it) { return it.slot === c.slot; });
       if (registered) { return; }
       const option = document.createElement('option');
-      option.value = name;
-      option.textContent = name;
+      option.value = String(c.slot);
+      option.textContent = c.name;
       select.appendChild(option);
     });
   }
@@ -55,19 +55,19 @@
     });
   }
 
-  // 追加ボタンの処理（選択チェック後に追加）
+  // 追加ボタンの処理（選択チェック後に、候補ごとに決まった枠番号で追加）
   function onAdd() {
-    const name = select.value;
     const items = getItems();
     if (items.length >= MAX_ITEMS) {
       showError('持ち物は' + MAX_ITEMS + '件までです。追加するには既存の持ち物を削除してください');
       return;
     }
-    if (name === '') { showError('持ち物を選択してください'); return; }
-    for (let i = 0; i < items.length; i++) {
-      if (items[i].name === name) { showError('同じ持ち物がすでにあります'); return; }
-    }
-    addItem(name);
+    if (select.value === '') { showError('持ち物を選択してください'); return; }
+    const slot = parseInt(select.value, 10);
+    const candidate = candidates.filter(function (c) { return c.slot === slot; })[0];
+    if (!candidate) { showError('持ち物を選択してください'); return; }
+    if (findItemBySlot(slot)) { showError('同じ持ち物がすでにあります'); return; }
+    addItem(candidate.name, slot);
     showError('');
     render();
   }

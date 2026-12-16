@@ -1,0 +1,170 @@
+// データ読み書き・初期化・コード変換
+
+const STUDENT_COUNT = 10;
+const SLOT_COUNT = 10;
+const MAX_ITEMS = 10;
+
+// 生徒IDと持ち物枠からコード番号（数値）を求める
+function pairToCode(studentId, slot) {
+  return (studentId - 1) * SLOT_COUNT + slot;
+}
+
+// コード番号から生徒IDと持ち物枠を求める
+function codeToPair(code) {
+  return {
+    studentId: Math.floor((code - 1) / SLOT_COUNT) + 1,
+    slot: ((code - 1) % SLOT_COUNT) + 1
+  };
+}
+
+// LocalStorage から JSON を読む（壊れていたら null）
+function loadStored(key) {
+  try {
+    const text = localStorage.getItem(key);
+    if (text === null) { return null; }
+    return JSON.parse(text);
+  } catch (e) {
+    return null;
+  }
+}
+
+// LocalStorage に JSON を保存する
+function saveStored(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {
+    // 保存できない環境では何もしない
+  }
+}
+
+// JSON ファイルを fetch で読む
+function fetchJson(path) {
+  return fetch(path).then(function (res) {
+    if (!res.ok) { throw new Error('fetch failed'); }
+    return res.json();
+  });
+}
+
+// 生徒一覧を読み込む
+function loadStudents() {
+  return fetchJson('data/students.json');
+}
+
+// items が正しい形式か確認する
+function isValidItems(items) {
+  if (!Array.isArray(items)) { return false; }
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    if (!it || typeof it.slot !== 'number' || typeof it.name !== 'string') { return false; }
+  }
+  return true;
+}
+
+// 全生徒×全持ち物の notBrought を作る
+function buildInitialNotBrought(items) {
+  const result = {};
+  for (let id = 1; id <= STUDENT_COUNT; id++) {
+    result[String(id)] = items.map(function (it) { return it.slot; });
+  }
+  return result;
+}
+
+// notBrought が正しい形式か確認する
+function isValidNotBrought(nb) {
+  if (!nb || typeof nb !== 'object' || Array.isArray(nb)) { return false; }
+  for (let id = 1; id <= STUDENT_COUNT; id++) {
+    if (!Array.isArray(nb[String(id)])) { return false; }
+  }
+  return true;
+}
+
+// 持ち物一覧を取得する（初期化済み前提）
+function getItems() {
+  const items = loadStored('items');
+  return isValidItems(items) ? items : [];
+}
+
+// 持ち物一覧を保存する
+function saveItems(items) {
+  saveStored('items', items);
+}
+
+// 忘れ物データを取得する（初期化済み前提）
+function getNotBrought() {
+  const nb = loadStored('notBrought');
+  return isValidNotBrought(nb) ? nb : buildInitialNotBrought(getItems());
+}
+
+// 忘れ物データを保存する
+function saveNotBrought(nb) {
+  saveStored('notBrought', nb);
+}
+
+// 忘れ物データを初期状態に戻す
+function resetNotBrought() {
+  saveNotBrought(buildInitialNotBrought(getItems()));
+}
+
+// 管理者画面の並べ替えモードを取得する
+function getAdminSortMode() {
+  const mode = loadStored('adminSortMode');
+  return mode === 'item' ? 'item' : 'student';
+}
+
+// 管理者画面の並べ替えモードを保存する
+function saveAdminSortMode(mode) {
+  saveStored('adminSortMode', mode);
+}
+
+// 持ち物を枠番号から探す（なければ null）
+function findItemBySlot(slot) {
+  const items = getItems();
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].slot === slot) { return items[i]; }
+  }
+  return null;
+}
+
+// 持ち物を追加する。空いている最小の slot を割り当て、全生徒の忘れ物に加える
+function addItem(name) {
+  const items = getItems();
+  let slot = 1;
+  while (findItemBySlot(slot)) { slot++; }
+  items.push({ slot: slot, name: name });
+  items.sort(function (a, b) { return a.slot - b.slot; });
+  saveItems(items);
+  const nb = getNotBrought();
+  for (let id = 1; id <= STUDENT_COUNT; id++) {
+    nb[String(id)].push(slot);
+  }
+  saveNotBrought(nb);
+}
+
+// 持ち物を削除する。items と全生徒の忘れ物から slot を除く
+function removeItem(slot) {
+  saveItems(getItems().filter(function (it) { return it.slot !== slot; }));
+  const nb = getNotBrought();
+  for (let id = 1; id <= STUDENT_COUNT; id++) {
+    nb[String(id)] = nb[String(id)].filter(function (s) { return s !== slot; });
+  }
+  saveNotBrought(nb);
+}
+
+// LocalStorage を初期化する（未保存・破損時は JSON から初期データを入れる）。Promise を返す
+function initStorage() {
+  const stored = loadStored('items');
+  let itemsPromise;
+  if (isValidItems(stored)) {
+    itemsPromise = Promise.resolve(stored);
+  } else {
+    itemsPromise = fetchJson('data/items.json').then(function (items) {
+      saveItems(items);
+      return items;
+    });
+  }
+  return itemsPromise.then(function (items) {
+    if (!isValidNotBrought(loadStored('notBrought'))) {
+      saveNotBrought(buildInitialNotBrought(items));
+    }
+  });
+}

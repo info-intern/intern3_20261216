@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>持ち物チェック - 管理者用</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div class="admin-head">
+      <h1>管理者用</h1>
+      <div class="admin-controls">
+        <select id="sort-select" aria-label="並べ替え">
+          <option value="student">生徒毎</option>
+          <option value="item">持ち物毎</option>
+        </select>
+        <button id="reset-button" type="button" class="danger">リセット</button>
+      </div>
+    </div>
+    <div id="content"></div>
+  </main>
+  <nav id="menu"></nav>
+  <script src="js/storage.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

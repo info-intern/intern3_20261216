@@ -1,0 +1,90 @@
+/* 全画面共通スタイル */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #222;
+  background: #f7faff;
+  word-break: break-all;
+  overflow-wrap: break-word;
+  overflow-x: hidden;
+}
+main {
+  padding: 16px 16px 150px;
+  padding-bottom: calc(150px + env(safe-area-inset-bottom));
+}
+h1 { font-size: 20px; margin: 0 0 16px; }
+h2 { font-size: 17px; margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 2px solid #cfe0f5; }
+ul { margin: 0; padding-left: 22px; }
+li { margin: 4px 0; }
+.message { color: #555; }
+.error { color: #c0392b; margin: 6px 0 0; min-height: 1.5em; }
+
+/* 下部固定メニュー */
+#menu {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: flex;
+  background: #dcebfa;
+  border-top: 1px solid #b7d1ee;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 10;
+}
+#menu a {
+  flex: 1;
+  text-align: center;
+  padding: 16px 4px;
+  color: #1f4e79;
+  text-decoration: none;
+  font-size: 16px;
+}
+#menu a.current { background: #9fc5ec; font-weight: bold; }
+
+/* 右下の遷移ボタン */
+.float-button {
+  position: fixed;
+  right: 12px;
+  bottom: 72px;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  padding: 12px 20px;
+  border-radius: 999px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: bold;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  z-index: 9;
+}
+.float-button.green { background: #7cb82f; }
+.float-button.sky { background: #3aa7e0; }
+
+/* ボタン・入力 */
+button, select, input[type="text"] { font-size: 16px; font-family: inherit; }
+button {
+  padding: 10px 16px; border: none; border-radius: 8px;
+  background: #3a7bd5; color: #fff;
+}
+button:disabled { background: #aab7c6; }
+button.danger { background: #d9534f; }
+input[type="text"] { width: 100%; padding: 10px; border: 1px solid #b7c4d4; border-radius: 8px; }
+select { padding: 8px; border-radius: 8px; border: 1px solid #b7c4d4; background: #fff; }
+
+/* スキャン画面 */
+.result-box { margin: 16px 0; padding: 14px; background: #fff; border: 1px solid #cfe0f5; border-radius: 8px; min-height: 56px; }
+.history-list { list-style: none; padding: 0; }
+.history-list li { padding: 8px 10px; background: #fff; border-bottom: 1px solid #e3ecf7; margin: 0; }
+
+/* 管理者画面 */
+.admin-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.admin-head h1 { margin: 0; }
+.admin-controls { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+/* 編集画面 */
+.add-row { display: flex; gap: 8px; }
+.add-row button { white-space: nowrap; }
+.edit-list { list-style: none; padding: 0; margin-top: 16px; }
+.edit-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #fff; border-bottom: 1px solid #e3ecf7; margin: 0; }
+.edit-list .item-name { flex: 1; min-width: 0; }
+.edit-list button { white-space: nowrap; }

@@ -144,7 +144,7 @@ ul:empty { display: none; }
 .heading-mark.ok { color: #7cb82f; }
 .heading-mark.ng { color: #d9534f; }
 
-/* 上部ヘッダー（役割表示と切り替えリンク） */
+/* 上部ヘッダー（木枠風の帯に、名札風の役割表示とチョーク風の切り替えボタン） */
 #role-header {
   display: flex;
   align-items: center;
@@ -152,14 +152,30 @@ ul:empty { display: none; }
   gap: 8px;
   padding: 8px 16px;
   padding-top: calc(8px + env(safe-area-inset-top));
-  background: #fff;
-  border-bottom: 3px solid #a8743f;
+  background: #a8743f;
+  background-image: linear-gradient(#bb8752, #a8743f);
+  border-bottom: 3px solid #7a5230;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
   font-size: 15px;
   font-weight: bold;
-  color: #5a3d1e;
 }
-#role-header .role-label { min-width: 0; }
-#role-header .role-change { flex-shrink: 0; font-size: 13px; font-weight: normal; color: #1f4e79; }
+#role-header .role-label {
+  min-width: 0;
+  padding: 2px 12px;
+  color: #5a3d1e;
+  background: #fff;
+  border-left: 6px solid #f2c230;
+  border-radius: 4px;
+}
+#role-header .role-change {
+  flex-shrink: 0;
+  padding: 3px 12px;
+  font-size: 13px;
+  color: #fff;
+  text-decoration: none;
+  border: 2px solid rgba(255,255,255,0.85);
+  border-radius: 999px;
+}
 
 /* 役割選択画面 */
 .start-main { padding-top: 40px; }

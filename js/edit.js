@@ -1,5 +1,6 @@
 // 持ち物編集画面
 (function () {
+  if (!guardAccess('teacher')) { return; }
   buildMenu('admin');
   buildFloatButton('管理者用画面へ', 'admin.html', 'green');
   const select = document.getElementById('item-select');

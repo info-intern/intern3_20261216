@@ -1,5 +1,6 @@
 // 持ち物チェックスキャン画面（読み取った持ち物を忘れ物から削除する）
 (function () {
+  if (!guardAccess('teacher')) { return; }
   buildMenu('scan');
   const resultEl = document.getElementById('result');
 

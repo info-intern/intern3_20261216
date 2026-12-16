@@ -149,6 +149,65 @@ function removeItem(slot) {
     nb[String(id)] = nb[String(id)].filter(function (s) { return s !== slot; });
   }
   saveNotBrought(nb);
+  const checks = getHomeChecks();
+  Object.keys(checks).forEach(function (id) {
+    checks[id] = checks[id].filter(function (s) { return s !== slot; });
+  });
+  saveHomeChecks(checks);
+}
+
+// 生徒用のチェック状況（homeChecks）を取得する。{ "<生徒ID>": [枠番号, ...] }。壊れていたら空 {}
+function getHomeChecks() {
+  const checks = loadStored('homeChecks');
+  if (!checks || typeof checks !== 'object' || Array.isArray(checks)) { return {}; }
+  const result = {};
+  Object.keys(checks).forEach(function (id) {
+    if (Array.isArray(checks[id])) { result[id] = checks[id]; }
+  });
+  return result;
+}
+
+// 生徒用のチェック状況を保存する
+function saveHomeChecks(checks) {
+  saveStored('homeChecks', checks);
+}
+
+// 指定した生徒のチェック済み枠番号の配列を返す
+function getCheckedSlots(studentId) {
+  const list = getHomeChecks()[String(studentId)];
+  return Array.isArray(list) ? list : [];
+}
+
+// 役割（'teacher' | 'student'）を取得する。未設定・不正なら null
+function getRole() {
+  const role = loadStored('role');
+  return (role === 'teacher' || role === 'student') ? role : null;
+}
+
+// 役割を保存する
+function saveRole(role) {
+  saveStored('role', role);
+}
+
+// 生徒IDを取得する。未設定・不正（1〜STUDENT_COUNT の整数でない）なら null
+function getStudentId() {
+  const id = loadStored('studentId');
+  if (typeof id !== 'number' || id % 1 !== 0 || id < 1 || id > STUDENT_COUNT) { return null; }
+  return id;
+}
+
+// 生徒IDを保存する
+function saveStudentId(id) {
+  saveStored('studentId', id);
+}
+
+// 保存済みの生徒IDを消す
+function clearStudentId() {
+  try {
+    localStorage.removeItem('studentId');
+  } catch (e) {
+    // 消せない環境では何もしない
+  }
 }
 
 // LocalStorage を初期化する（未保存・破損時は JSON から初期データを入れる）。Promise を返す

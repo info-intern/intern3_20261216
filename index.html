@@ -4,16 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>持ち物チェック</title>
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
-  <main>
-    <h1>持ち物リスト</h1>
-    <div id="content"></div>
+  <main class="start-main">
+    <h1>持ち物チェック</h1>
+    <div class="role-buttons">
+      <button id="teacher-button" type="button" class="role-button">先生</button>
+      <button id="student-button" type="button" class="role-button student">生徒</button>
+    </div>
+    <div id="student-form" class="student-form" hidden>
+      <select id="student-select" aria-label="生徒名"></select>
+      <button id="go-button" type="button">はじめる</button>
+    </div>
+    <p id="error" class="error"></p>
   </main>
-  <nav id="menu"></nav>
-  <script src="js/storage.js?v=10"></script>
-  <script src="js/common.js?v=10"></script>
-  <script src="js/list.js?v=10"></script>
+  <script src="js/storage.js?v=11"></script>
+  <script src="js/common.js?v=11"></script>
+  <script src="js/start.js?v=11"></script>
 </body>
 </html>

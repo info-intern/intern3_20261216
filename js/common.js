@@ -5,14 +5,64 @@ function clearChildren(el) {
   while (el.firstChild) { el.removeChild(el.firstChild); }
 }
 
-// 画面下部のナビメニューを生成する。currentKey は 'list' | 'scan' | 'admin'
+// 役割に応じて画面の行き先を決める。移動した場合は false、そのまま表示してよい場合は true を返す。
+// allowed は 'any'（誰でも）| 'teacher'（先生のみ）| 'student'（生徒のみ）
+function guardAccess(allowed) {
+  const role = getRole();
+  if (role === null || (role === 'student' && getStudentId() === null)) {
+    location.replace('index.html');
+    return false;
+  }
+  if (allowed === 'teacher' && role !== 'teacher') {
+    location.replace('list.html');
+    return false;
+  }
+  if (allowed === 'student' && role !== 'student') {
+    location.replace('check-scan.html');
+    return false;
+  }
+  return true;
+}
+
+// 画面上部のヘッダー（役割表示と「切り替え」リンク）を生成する
+function buildRoleHeader() {
+  const header = document.getElementById('role-header');
+  if (!header) { return; }
+  const label = document.createElement('span');
+  label.className = 'role-label';
+  if (getRole() === 'student') {
+    const studentId = getStudentId();
+    label.textContent = '生徒';
+    loadStudents().then(function (students) {
+      const name = findStudentName(students, studentId);
+      if (name !== '') { label.textContent = '生徒（' + name + '）'; }
+    }).catch(function () {
+      // 名前を取得できなくても「生徒」のまま表示する
+    });
+  } else {
+    label.textContent = '先生';
+  }
+  const change = document.createElement('a');
+  change.className = 'role-change';
+  change.href = 'index.html';
+  change.textContent = '切り替え';
+  clearChildren(header);
+  header.appendChild(label);
+  header.appendChild(change);
+}
+
+// 画面下部のナビメニューと上部ヘッダーを生成する。currentKey は 'list' | 'scan' | 'admin'。
+// 先生は3項目、生徒は2項目（スキャンは生徒用の scan.html）
 function buildMenu(currentKey) {
   const nav = document.getElementById('menu');
-  const defs = [
-    { key: 'list', label: '持ち物リスト', href: 'index.html' },
-    { key: 'scan', label: 'スキャン', href: 'check-scan.html' },
-    { key: 'admin', label: '管理者用', href: 'admin.html' }
-  ];
+  const defs = [{ key: 'list', label: '持ち物リスト', href: 'list.html' }];
+  if (getRole() === 'student') {
+    defs.push({ key: 'scan', label: 'スキャン', href: 'scan.html' });
+  } else {
+    defs.push({ key: 'scan', label: 'スキャン', href: 'check-scan.html' });
+    defs.push({ key: 'admin', label: '管理者用', href: 'admin.html' });
+  }
+  buildRoleHeader();
   clearChildren(nav);
   defs.forEach(function (d) {
     const a = document.createElement('a');

@@ -1,5 +1,6 @@
 // 持ち物リスト画面
 (function () {
+  if (!guardAccess('any')) { return; }
   const content = document.getElementById('content');
   buildMenu('list');
 
@@ -15,9 +16,25 @@
       return;
     }
     const ul = document.createElement('ul');
+    const isStudent = getRole() === 'student';
+    const checkedSlots = isStudent ? getCheckedSlots(getStudentId()) : [];
     items.forEach(function (it) {
       const li = document.createElement('li');
-      li.textContent = it.name;
+      if (isStudent) {
+        // 生徒用: 左端に操作できないチェックボックス（スキャンで自動的に付く）
+        const checked = checkedSlots.indexOf(it.slot) >= 0;
+        li.className = checked ? 'check-row checked' : 'check-row';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = checked;
+        box.disabled = true;
+        li.appendChild(box);
+        const name = document.createElement('span');
+        name.textContent = it.name;
+        li.appendChild(name);
+      } else {
+        li.textContent = it.name;
+      }
       ul.appendChild(li);
     });
     content.appendChild(ul);

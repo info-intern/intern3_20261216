@@ -143,3 +143,39 @@ ul:empty { display: none; }
 .heading-mark { margin-left: 8px; font-weight: bold; }
 .heading-mark.ok { color: #7cb82f; }
 .heading-mark.ng { color: #d9534f; }
+
+/* 上部ヘッダー（役割表示と切り替えリンク） */
+#role-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  padding-top: calc(8px + env(safe-area-inset-top));
+  background: #fff;
+  border-bottom: 3px solid #a8743f;
+  font-size: 15px;
+  font-weight: bold;
+  color: #5a3d1e;
+}
+#role-header .role-label { min-width: 0; }
+#role-header .role-change { flex-shrink: 0; font-size: 13px; font-weight: normal; color: #1f4e79; }
+
+/* 役割選択画面 */
+.start-main { padding-top: 40px; }
+.role-buttons { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+.role-button {
+  width: 100%; padding: 28px 16px; font-size: 26px; border-radius: 12px;
+  box-shadow: 0 4px 0 #1f4035; letter-spacing: 0.3em;
+}
+.role-button.student { background: #3b7ab8; box-shadow: 0 4px 0 #27547f; }
+.student-form { display: flex; gap: 8px; margin-top: 20px; }
+.student-form[hidden] { display: none; }
+.student-form select { flex: 1; min-width: 0; }
+.student-form button { white-space: nowrap; }
+
+/* 持ち物リスト（生徒用チェックボックス） */
+.check-row { display: flex; align-items: center; gap: 10px; }
+.check-row input[type="checkbox"] { width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: #7cb82f; }
+.check-row input[type="checkbox"]:disabled { opacity: 1; }
+.check-row.checked { color: #4a7a1c; font-weight: bold; }

@@ -1,26 +1,32 @@
-// スキャン用画面（読み取ったコードの生徒名・持ち物名を表示するだけ）
+// 生徒用スキャン画面（読み取った自分の持ち物に持ち物リストのチェックを付ける）
 (function () {
+  if (!guardAccess('student')) { return; }
   buildMenu('scan');
-  buildFloatButton('持ち物チェックスキャン', 'check-scan.html', 'sky');
   const resultEl = document.getElementById('result');
+  const myId = getStudentId();
 
-  // コード番号から表示文字列を作る関数を返す
-  function describeCode(students) {
-    return function (code) {
-      const pair = codeToPair(code);
-      const item = findItemBySlot(pair.slot);
-      const name = findStudentName(students, pair.studentId);
-      if (isNaN(code) || !item || !name) { return '未登録のコードです（' + code + '）'; }
-      return name + ' ／ ' + item.name;
-    };
+  // コードを処理して結果文字列を返す関数を作る
+  function checkCode(code) {
+    const pair = codeToPair(code);
+    const item = findItemBySlot(pair.slot);
+    if (isNaN(code) || !item) { return '未登録のコードです'; }
+    if (pair.studentId !== myId) { return 'あなたの持ち物のコードではありません'; }
+    const checks = getHomeChecks();
+    const key = String(myId);
+    const list = Array.isArray(checks[key]) ? checks[key] : [];
+    if (list.indexOf(pair.slot) >= 0) { return item.name + 'はチェック済みです'; }
+    list.push(pair.slot);
+    checks[key] = list;
+    saveHomeChecks(checks);
+    return item.name + 'をチェックしました';
   }
 
-  Promise.all([loadStudents(), initStorage()]).then(function (r) {
+  initStorage().then(function () {
     setupScanner({
       startButton: document.getElementById('start-button'),
       resultEl: resultEl,
       historyEl: document.getElementById('history'),
-      handleCode: describeCode(r[0])
+      handleCode: checkCode
     });
   }).catch(function () {
     document.getElementById('start-button').disabled = true;

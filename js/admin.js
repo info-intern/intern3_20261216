@@ -1,5 +1,6 @@
 // 管理者用画面（持ってきた／持ってきてない一覧）
 (function () {
+  if (!guardAccess('teacher')) { return; }
   buildMenu('admin');
   buildFloatButton('持ち物編集', 'edit.html', 'green');
   const content = document.getElementById('content');

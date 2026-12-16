@@ -76,20 +76,18 @@ function setupScanner(options) {
     options.startButton.textContent = 'スキャン開始';
   }
 
-  // 1回読み取り、結果処理後に再度読み取る
-  function readOnce() {
+  // リーダーを開き、「スキャン完了」ボタンが押されたら読み取った全コードを処理して終了する
+  function readMulti() {
     reader.read(function (res) {
-      if (!res || !res.status) {
-        stopRunning();
-        return;
+      if (res && res.status && res.data && res.data.codes) {
+        const seen = {};
+        res.data.codes.forEach(function (c) {
+          if (seen[c.code]) { return; }
+          seen[c.code] = true;
+          showResult(options.handleCode(parseInt(c.code, 10)));
+        });
       }
-      const codes = res.data && res.data.codes;
-      if (codes && codes.length > 0) {
-        showResult(options.handleCode(parseInt(codes[0].code, 10)));
-      }
-      if (running) {
-        setTimeout(readOnce, 0);
-      }
+      stopRunning();
     });
   }
 
@@ -99,8 +97,13 @@ function setupScanner(options) {
     running = true;
     options.startButton.disabled = true;
     options.startButton.textContent = 'スキャン中...';
-    reader = new IroatoReader('cc', { mode: IroatoReader.single, analyzeLevel: 5 });
-    readOnce();
+    reader = new IroatoReader('cc', {
+      mode: IroatoReader.multi,
+      analyzeLevel: 5,
+      labelText: '続けてスキャンできます',
+      buttonText: 'スキャン完了'
+    });
+    readMulti();
   }
 
   if (typeof IroatoReader === 'undefined') {

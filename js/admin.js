@@ -1,4 +1,4 @@
-// 管理者用画面（忘れ物一覧）
+// 管理者用画面（持ってきた／持ってきてない一覧）
 (function () {
   buildMenu('admin');
   buildFloatButton('持ち物編集', 'edit.html', 'green');
@@ -17,95 +17,78 @@
     content.appendChild(h);
   }
 
-  // 見出しとリストのまとまりを追加する（持ち物毎の表示用）
-  function appendGroup(title, names, emptyText) {
-    appendHeading(title, names.length === 0);
-    if (names.length === 0) {
-      const p = document.createElement('p');
-      p.className = 'message';
-      p.textContent = emptyText;
-      content.appendChild(p);
-      return;
-    }
-    const ul = document.createElement('ul');
-    names.forEach(function (n) {
-      const li = document.createElement('li');
-      li.textContent = n;
-      ul.appendChild(li);
-    });
-    content.appendChild(ul);
+  // メッセージ文を追加する
+  function appendMessage(text) {
+    const p = document.createElement('p');
+    p.className = 'message';
+    p.textContent = text;
+    content.appendChild(p);
   }
 
-  // 生徒名の見出しと、持ち物ごとの「持ってきた／持ってきてない」表示を追加する。
-  // filter が 'brought' / 'notBrought' のときは該当する持ち物だけを表示し、1件もなければ何も追加せず false を返す
-  function appendStudentStatus(student, allItems, notBroughtSlots, filter) {
-    const items = allItems.filter(function (it) {
-      const notBrought = notBroughtSlots.indexOf(it.slot) >= 0;
-      if (filter === 'brought') { return !notBrought; }
-      if (filter === 'notBrought') { return notBrought; }
-      return true;
-    });
-    if (filter && items.length === 0) { return false; }
-    const allOk = allItems.every(function (it) { return notBroughtSlots.indexOf(it.slot) < 0; });
-    appendHeading(student.name, allOk);
-    if (items.length === 0) {
-      const p = document.createElement('p');
-      p.className = 'message';
-      p.textContent = '持ち物が登録されていません';
-      content.appendChild(p);
+  // 見出しと「持ってきた／持ってきてない」付きの一覧を追加する。
+  // rows は [{ label, brought }]。全行が brought なら見出しに ✓、1つでも違えば × を付ける
+  function appendStatusGroup(title, rows, emptyText) {
+    const allOk = rows.every(function (r) { return r.brought; });
+    appendHeading(title, allOk);
+    if (rows.length === 0) {
+      appendMessage(emptyText);
       return;
     }
     const ul = document.createElement('ul');
-    items.forEach(function (it) {
+    rows.forEach(function (r) {
       const li = document.createElement('li');
       li.className = 'status-row';
-      const name = document.createElement('span');
-      name.textContent = it.name;
+      const label = document.createElement('span');
+      label.textContent = r.label;
       const badge = document.createElement('span');
-      if (notBroughtSlots.indexOf(it.slot) >= 0) {
-        badge.className = 'status-badge not-brought';
-        badge.textContent = '持ってきてない';
-      } else {
-        badge.className = 'status-badge brought';
-        badge.textContent = '持ってきた';
-      }
-      li.appendChild(name);
+      badge.className = r.brought ? 'status-badge brought' : 'status-badge not-brought';
+      badge.textContent = r.brought ? '持ってきた' : '持ってきてない';
+      li.appendChild(label);
       li.appendChild(badge);
       ul.appendChild(li);
     });
     content.appendChild(ul);
-    return true;
   }
 
-  // 忘れ物一覧を描画する
+  // 生徒1人分の行（持ち物ごとの持参状況）を作る
+  function buildStudentRows(student, items, nb) {
+    const notBroughtSlots = nb[String(student.id)];
+    return items.map(function (it) {
+      return { label: it.name, brought: notBroughtSlots.indexOf(it.slot) < 0 };
+    });
+  }
+
+  // 持ち物1つ分の行（生徒ごとの持参状況）を作る
+  function buildItemRows(item, nb) {
+    return students.map(function (s) {
+      return { label: s.name, brought: nb[String(s.id)].indexOf(item.slot) < 0 };
+    });
+  }
+
+  // 選択中の表示方法で一覧を描画する
   function render() {
     const nb = getNotBrought();
     const items = getItems();
-    clearChildren(content);
     const mode = select.value;
-    if (mode === 'student') {
-      students.forEach(function (s) {
-        appendStudentStatus(s, items, nb[String(s.id)], null);
-      });
-    } else if (mode === 'brought' || mode === 'notBrought') {
-      let shown = 0;
-      students.forEach(function (s) {
-        if (appendStudentStatus(s, items, nb[String(s.id)], mode)) { shown++; }
-      });
-      if (shown === 0) {
-        const p = document.createElement('p');
-        p.className = 'message';
-        p.textContent = '該当する持ち物はありません';
-        content.appendChild(p);
-      }
-    } else {
+    clearChildren(content);
+    if (mode === 'item') {
+      if (items.length === 0) { appendMessage('持ち物が登録されていません'); }
       items.forEach(function (it) {
-        const names = students.filter(function (s) {
-          return nb[String(s.id)].indexOf(it.slot) >= 0;
-        }).map(function (s) { return s.name; });
-        appendGroup(it.name, names, '全員持ってきています');
+        appendStatusGroup(it.name, buildItemRows(it, nb), '生徒がいません');
       });
+      return;
     }
+    // 生徒毎、または「持ってきた（✓の生徒）」「持ってきてない（×の生徒）」で絞り込み
+    let shown = 0;
+    students.forEach(function (s) {
+      const rows = buildStudentRows(s, items, nb);
+      const allOk = rows.every(function (r) { return r.brought; });
+      if (mode === 'brought' && !allOk) { return; }
+      if (mode === 'notBrought' && allOk) { return; }
+      appendStatusGroup(s.name, rows, '持ち物が登録されていません');
+      shown++;
+    });
+    if (shown === 0) { appendMessage('該当する生徒はいません'); }
   }
 
   select.addEventListener('change', function () {
@@ -114,7 +97,7 @@
   });
 
   document.getElementById('reset-button').addEventListener('click', function () {
-    if (!confirm('忘れ物の状態を初期状態に戻します。よろしいですか？')) { return; }
+    if (!confirm('持ってきた／持ってきてないの状態を初期状態に戻します。よろしいですか？')) { return; }
     resetNotBrought();
     render();
   });

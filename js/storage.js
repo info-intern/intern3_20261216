@@ -108,7 +108,8 @@ function resetNotBrought() {
 // 管理者画面の並べ替えモードを取得する
 function getAdminSortMode() {
   const mode = loadStored('adminSortMode');
-  return mode === 'item' ? 'item' : 'student';
+  const modes = ['student', 'item', 'brought', 'notBrought'];
+  return modes.indexOf(mode) >= 0 ? mode : 'student';
 }
 
 // 管理者画面の並べ替えモードを保存する

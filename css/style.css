@@ -87,3 +87,22 @@ select { padding: 8px; border-radius: 8px; border: 1px solid #b7c4d4; background
 .edit-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #fff; border-bottom: 1px solid #e3ecf7; margin: 0; }
 .edit-list .item-name { flex: 1; min-width: 0; }
 .edit-list button { white-space: nowrap; }
+
+/* 管理者用画面: 生徒毎の持ってきた／持ってきてない表示 */
+.status-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.status-badge {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.status-badge.brought { background: #2f6fd6; }
+.status-badge.not-brought { background: #d9534f; }
+
+/* 管理者用画面: 見出し横の ✓ / × マーク */
+.heading-mark { margin-left: 8px; font-weight: bold; }
+.heading-mark.ok { color: #2f6fd6; }
+.heading-mark.ng { color: #d9534f; }
